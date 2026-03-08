@@ -13,7 +13,8 @@ create table if not exists documents (
 create or replace function match_documents (
   query_embedding vector(768),
   match_threshold float,
-  match_count int
+  match_count int,
+  filter_vault text default null
 )
 returns table (
   id bigint,
@@ -32,6 +33,7 @@ begin
     1 - (documents.embedding <=> query_embedding) as similarity
   from documents
   where 1 - (documents.embedding <=> query_embedding) > match_threshold
+    and (filter_vault is null or documents.metadata->>'vault' = filter_vault)
   order by documents.embedding <=> query_embedding
   limit match_count;
 end;

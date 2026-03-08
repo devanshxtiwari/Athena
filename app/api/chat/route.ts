@@ -1,5 +1,5 @@
 import { createGroq } from "@ai-sdk/groq";
-import { streamText } from "ai";
+import { streamText, generateText } from "ai";
 import { supabase } from "@/lib/supabase";
 import { PERSONAS } from "@/lib/personas";
 
@@ -24,6 +24,42 @@ export async function POST(req: Request) {
 
         let context = "";
 
+        // 0. Intent Classification for Vault Separation
+        let filterVault: string | null = null;
+        try {
+            const intentPrompt = `Analyze the final message in this conversation and decide which knowledge vault to search: 'books', 'notes', 'question_bank', or 'all'.
+            
+Consider:
+- Requests for textbooks, specific books, reading material -> 'books'
+- Requests for class notes, personal notes, study materials, handwritten stuff -> 'notes'
+- Requests for previous year questions, practice questions, tests, exams -> 'question_bank'
+- General requests, summaries, cross-topic questions, or anything ambiguous -> 'all'
+
+Respond with ONLY ONE of the following precise words:
+books
+notes
+question_bank
+all
+
+No other text, preamble, or formatting.`;
+
+            const intentResult = await generateText({
+                model: groq("meta-llama/llama-4-scout-17b-16e-instruct"),
+                messages: [
+                    { role: "system", content: intentPrompt },
+                    { role: "user", content: lastMessage.content },
+                ],
+            });
+            const predictedIntent = intentResult.text.trim().toLowerCase();
+            console.log("Predicted Vault Intent:", predictedIntent);
+
+            if (['books', 'notes', 'question_bank'].includes(predictedIntent)) {
+                filterVault = predictedIntent;
+            }
+        } catch (err) {
+            console.warn("Vault intent classification failed, defaulting to 'all'", err);
+        }
+
         // RAG: Retrieve relevant context using vector similarity search
         try {
             const { HfInference } = await import("@huggingface/inference");
@@ -45,6 +81,7 @@ export async function POST(req: Request) {
                 query_embedding: embedding,
                 match_threshold: 0.15, // Very low threshold for maximum recall
                 match_count: 15, // More chunks to ensure complete coverage
+                filter_vault: filterVault,
             });
 
             if (error) {
@@ -88,12 +125,12 @@ IMPORTANT INSTRUCTIONS:
             model: groq("meta-llama/llama-4-scout-17b-16e-instruct"),
             system: systemPrompt,
             messages,
-            onChunk: ({ chunk }) => {
-                // Log partial text to terminal to verify generation
-                if (chunk.type === 'text-delta') {
-                    console.log("Server Chunk:", chunk.text);
-                }
-            },
+            // onChunk: ({ chunk }) => {
+            //     // Log partial text to terminal to verify generation
+            //     // if (chunk.type === 'text-delta') {
+            //     //     console.log("Server Chunk:", chunk.text);
+            //     // }
+            // },
         });
         return result.toUIMessageStreamResponse();
     } catch (error) {

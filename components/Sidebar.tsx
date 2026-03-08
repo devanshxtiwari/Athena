@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, Library, MessageSquare, Settings, LogOut } from "lucide-react";
+import { Home, Library, MessageSquare, Settings, LogOut, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
     { label: "Dashboard", href: "/dashboard", icon: Home },
     { label: "Knowledge Vault", href: "/dashboard/vault", icon: Library },
     { label: "AI Tutor", href: "/dashboard/chat", icon: MessageSquare },
+    { label: "Quiz Master", href: "/dashboard/quiz", icon: GraduationCap },
 ];
 
 interface SidebarProps {

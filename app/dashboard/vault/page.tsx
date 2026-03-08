@@ -9,6 +9,7 @@ interface DocumentInfo {
     filename: string;
     uploadedAt: string;
     chunkCount: number;
+    vault?: string;
 }
 
 export default function VaultPage() {
@@ -44,6 +45,7 @@ export default function VaultPage() {
                         filename,
                         uploadedAt: meta.uploadedAt,
                         chunkCount: meta.totalChunks || 0,
+                        vault: meta.vault,
                     });
                 }
             });
@@ -102,6 +104,20 @@ export default function VaultPage() {
                     Drag and drop your syllabus or notes here
                 </p>
                 <form action={handleUpload}>
+                    <div className="mb-4 text-left">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">Select Vault</label>
+                        <select
+                            name="vault"
+                            className="block w-full text-sm text-gray-200 bg-gray-800 border border-gray-700 rounded-lg py-2 px-3 focus:ring-blue-500 focus:border-blue-500"
+                            required
+                            defaultValue=""
+                        >
+                            <option value="" disabled>Select a Vault...</option>
+                            <option value="books">Books</option>
+                            <option value="notes">Notes</option>
+                            <option value="question_bank">Question Bank</option>
+                        </select>
+                    </div>
                     <input
                         type="file"
                         name="file"
@@ -143,7 +159,7 @@ export default function VaultPage() {
                                     <div>
                                         <p className="text-white font-medium">{doc.filename}</p>
                                         <p className="text-gray-400 text-sm">
-                                            {doc.chunkCount} chunks • Uploaded {new Date(doc.uploadedAt).toLocaleDateString()}
+                                            {doc.chunkCount} chunks • Uploaded {new Date(doc.uploadedAt).toLocaleDateString()} • Vault: <span className="text-blue-400 capitalize">{doc.vault?.replace('_', ' ') || 'Unassigned'}</span>
                                         </p>
                                     </div>
                                 </div>

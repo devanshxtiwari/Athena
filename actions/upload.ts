@@ -14,8 +14,13 @@ const hf = new HfInference(process.env.HUGGINGFACE_API_KEY);
 export async function uploadDocument(formData: FormData) {
     try {
         const file = formData.get("file") as File;
+        const vaultInput = formData.get("vault") as string | null;
+
         if (!file) {
             return { success: false, error: "No file provided" };
+        }
+        if (!vaultInput) {
+            return { success: false, error: "No vault selected" };
         }
 
         console.log(`Processing file: ${file.name}, type: ${file.type}, size: ${file.size} bytes`);
@@ -30,32 +35,26 @@ export async function uploadDocument(formData: FormData) {
                 const arrayBuffer = await file.arrayBuffer();
                 const buffer = Buffer.from(arrayBuffer);
 
-                // A. Raw Text Extraction (Fast & Accurate for text)
+                // Use standard text extraction as a fallback
                 const pdfData = await pdf(buffer);
                 const rawText = pdfData.text;
 
-                // Smart Mode: Detect Scanned PDF
-                // If raw text is very short, it's likely a scanned document (images only)
-                const isScanned = rawText.trim().length < 100;
-                console.log(`PDF Extraction: ${rawText.trim().length} chars. Mode: ${isScanned ? 'SCANNED (OCR)' : 'HYBRID (Enhancement)'}`);
-
-                // B. Visual Analysis (Capture charts/diagrams via Llama 4 Scout)
+                // Multimodal Approach: Layout-Aware Vision Extraction
                 let visionText = "";
+                let visionSuccess = false;
+
                 if (process.env.GROQ_API_KEY) {
                     try {
-                        console.log("Starting PDF Vision analysis...");
+                        console.log("Starting full PDF Multimodal processing...");
 
                         // Convert PDF pages to images using pure JS helper
                         const allImages = await convertPdfToImages(buffer);
 
                         const groq = createGroq({ apiKey: process.env.GROQ_API_KEY });
+                        let pagePromises = [];
 
                         for (let i = 0; i < allImages.length; i++) {
                             const imgBuffer = allImages[i];
-                            // imgBuffer is Uint8Array or Buffer? It's Uint8Array (from node buffer in browser? or Buffer in node).
-                            // pdf-img-convert returns Uint8Array[] in most contexts, or string[] base64 if specified.
-                            // Let's assume it returns Uint8Array or Buffer suitable for base64 conversion.
-
                             const base64Image = Buffer.from(imgBuffer).toString('base64');
 
                             console.log(`Analyzing PDF Page ${i + 1}/${allImages.length} with Vision...`);
@@ -69,28 +68,35 @@ export async function uploadDocument(formData: FormData) {
                                             content: [
                                                 {
                                                     type: "text",
-                                                    text: isScanned
-                                                        ? `This is a scanned document (Page ${i + 1}). Transcribe ALL visible text on this page exactly as it appears. Do not summarize. Output the full text content.`
-                                                        : `Analyze this PDF page (Page ${i + 1}). Summarize the visual layout, extract any charts, diagrams, or tables in detail, and transcribe any text that might be missed by standard extraction.`
+                                                    text: `Convert this PDF page (Page ${i + 1}) into clean Markdown. Transcribe all text accurately exactly as it appears, preserving the structure, headings, paragraphs, and list formatting. If there are any images, charts, or diagrams on the page, provide a detailed textual description of them inline where they appear. Do not summarize, output the full content of the page.`
                                                 },
                                                 { type: "image", image: `data:image/png;base64,${base64Image}` }
                                             ],
                                         },
                                     ],
                                 });
-                                visionText += `\n--- Page ${i + 1} Visual Analysis ---\n${result.text}\n`;
+                                visionText += `\n${result.text}\n`;
+                                visionSuccess = true;
+
+                                // Delay to prevent strict rate limit
+                                await new Promise(resolve => setTimeout(resolve, 800));
                             } catch (pageErr: any) {
                                 console.warn(`Failed to analyze page ${i + 1}: ${pageErr.message}`);
                             }
                         }
                     } catch (visionErr: any) {
                         console.error("PDF Vision failed:", visionErr);
-                        // Fallback to just raw text if vision fails completely
                     }
                 }
 
-                // Combine them
-                text = `=== RAW TEXT CONTENT ===\n${rawText}\n\n=== VISUAL ANALYSIS (CHARTS/DIAGRAMS) ===\n${visionText}`;
+                // If vision analysis successfully captured content, use it. Otherwise, fallback to raw text.
+                // The Vision output provides high-quality markdown that chunks much better.
+                if (visionSuccess && visionText.trim().length > 0) {
+                    text = visionText;
+                } else {
+                    console.log("Falling back to raw PDF text extraction.");
+                    text = rawText;
+                }
 
                 if (!text || text.trim().length === 0) {
                     return { success: false, error: "No text extracted from PDF." };
@@ -177,6 +183,7 @@ export async function uploadDocument(formData: FormData) {
                         chunkIndex: i,
                         totalChunks: chunks.length,
                         uploadedAt: new Date().toISOString(),
+                        vault: vaultInput,
                     },
                     embedding: embedding,
                 });
