@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import { Sidebar } from "@/components/Sidebar";
-import { Bell, HelpCircle, Menu, User } from "lucide-react";
+import { Bell, HelpCircle, Menu } from "lucide-react";
 
 interface DashboardShellProps {
     children: React.ReactNode;
+    userName?: string;
 }
 
-export function DashboardShell({ children }: DashboardShellProps) {
+export function DashboardShell({ children, userName = "" }: DashboardShellProps) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const firstName = userName.trim().split(' ')[0] || "?";
+    const initials = firstName.slice(0, 2).toUpperCase();
 
     return (
         <div className="flex h-screen bg-[#FDF5E6] text-gray-900 overflow-hidden font-sans">
@@ -56,9 +59,12 @@ export function DashboardShell({ children }: DashboardShellProps) {
                             <Bell size={20} />
                             <span className="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
                         </button>
-                        <button className="p-1 ml-2 bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200 transition-colors">
-                            <User size={24} />
-                        </button>
+                        <div className="flex items-center gap-2 ml-2 bg-[#EEDBA5] border border-[#D9C8AA] rounded-full pl-2 pr-3 py-1">
+                            <div className="w-7 h-7 rounded-full bg-[#CAA662] flex items-center justify-center text-white text-xs font-bold shrink-0">
+                                {initials}
+                            </div>
+                            <span className="text-sm font-semibold text-[#4A3D24]">{firstName}</span>
+                        </div>
                     </div>
                 </header>
 
