@@ -4,8 +4,15 @@ import { PERSONAS } from "@/lib/personas";
 
 export async function POST(req: Request) {
     try {
-        const body = await req.json();
-        const { messages: rawMessages, personaId } = body;
+        const body = await req.json().catch(() => ({}));
+        const { messages: rawMessages = [], personaId } = body;
+
+        if (!rawMessages || rawMessages.length === 0) {
+            return new Response(JSON.stringify({ expression: "default" }), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
 
         // Ensure the messages are clean CoreMessages, as the frontend might pass complex objects with `parts` arrays
         const messages = rawMessages.map((m: any) => {

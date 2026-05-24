@@ -1,7 +1,9 @@
 import { createGroq } from "@ai-sdk/groq";
 import { streamText, generateText } from "ai";
-import { supabase } from "@/lib/supabase";
+import { supabase as supabaseAdmin } from "@/lib/supabase";
 import { PERSONAS } from "@/lib/personas";
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/auth";
 
 const groq = createGroq({
     apiKey: process.env.GROQ_API_KEY,
@@ -9,9 +11,33 @@ const groq = createGroq({
 
 export async function POST(req: Request) {
     try {
+        const url = new URL(req.url);
+        const urlChatId = url.searchParams.get('chatId');
+        const urlPersonaId = url.searchParams.get('personaId');
+
         const body = await req.json();
-        const { messages: rawMessages, personaId: bodyPersonaId } = body;
-        const personaId = req.headers.get('x-persona-id') || bodyPersonaId;
+        const { messages: rawMessages } = body;
+        
+        // AI SDK v3 sends chat ID as body.id (not body.chatId)
+        const chatId = urlChatId || body.id || body.chatId;
+        const personaId = urlPersonaId || req.headers.get('x-persona-id') || body.personaId;
+        
+        console.log("CHAT SAVE DEBUG - chatId:", chatId, "urlChatId:", urlChatId, "body.id:", body.id);
+
+        // Check authentication
+        const session = await auth();
+        const user = session?.user;
+
+        console.log("AUTH SESSION DEBUG:", JSON.stringify(session, null, 2));
+        console.log("USER ID:", user?.id);
+
+        if (!user || !user.id) {
+            console.error("UNAUTHORIZED: No valid session or user ID found.");
+            return new Response(JSON.stringify({ error: "Unauthorized. Please sign out and sign in again." }), {
+                status: 401,
+                headers: { "Content-Type": "application/json" },
+            });
+        }
 
         // Convert messages to CoreMessage format (content string) to avoid schema errors
         const messages = rawMessages.map((m: any) => ({
@@ -21,6 +47,28 @@ export async function POST(req: Request) {
 
         const lastMessage = messages[messages.length - 1];
         const persona = PERSONAS.find((p) => p.id === personaId) || PERSONAS[0];
+
+        // Save user message to database
+        if (user && user.id && chatId) {
+            try {
+                const chat = await prisma.chat.findUnique({ where: { id: chatId } });
+                if (!chat) {
+                    const title = lastMessage.content.slice(0, 50) + (lastMessage.content.length > 50 ? '...' : '');
+                    await prisma.chat.create({
+                        data: { id: chatId, userId: user.id, title: title || 'New Chat' }
+                    });
+                    console.log("✅ Chat created in DB:", chatId);
+                }
+                await prisma.message.create({
+                    data: { chatId, role: 'user', content: lastMessage.content }
+                });
+                console.log("✅ User message saved for chat:", chatId);
+            } catch (dbError) {
+                console.error("❌ DB SAVE FAILED:", dbError);
+            }
+        } else {
+            console.warn("⚠️ Skipping DB save - user:", !!user?.id, "chatId:", chatId);
+        }
 
         let context = "";
 
@@ -77,7 +125,7 @@ No other text, preamble, or formatting.`;
                 : Array.from(embeddingResponse as any);
 
             // 2. Query Supabase for similar documents using vector search
-            const { data: matches, error } = await supabase.rpc("match_documents", {
+            const { data: matches, error } = await supabaseAdmin.rpc("match_documents", {
                 query_embedding: embedding,
                 match_threshold: 0.15, // Very low threshold for maximum recall
                 match_count: 15, // More chunks to ensure complete coverage
@@ -125,12 +173,17 @@ IMPORTANT INSTRUCTIONS:
             model: groq("meta-llama/llama-4-scout-17b-16e-instruct"),
             system: systemPrompt,
             messages,
-            // onChunk: ({ chunk }) => {
-            //     // Log partial text to terminal to verify generation
-            //     // if (chunk.type === 'text-delta') {
-            //     //     console.log("Server Chunk:", chunk.text);
-            //     // }
-            // },
+            onFinish: async ({ text }) => {
+                if (user && user.id && chatId) {
+                    await prisma.message.create({
+                        data: {
+                            chatId: chatId,
+                            role: 'assistant',
+                            content: text
+                        }
+                    });
+                }
+            }
         });
         return result.toUIMessageStreamResponse();
     } catch (error) {

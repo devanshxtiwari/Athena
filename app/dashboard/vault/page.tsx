@@ -96,76 +96,76 @@ export default function VaultPage() {
 
     return (
         <div className="max-w-4xl mx-auto">
-            <h1 className="text-3xl font-bold text-white mb-8">Knowledge Vault</h1>
+            <h1 className="text-3xl font-bold text-[#4A3D24] mb-8">Knowledge Vault</h1>
 
-            <div className="border-2 border-dashed border-gray-700 rounded-xl p-12 text-center hover:border-blue-500 transition-colors bg-white/5">
-                <UploadCloud className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                <p className="text-gray-300 text-lg mb-4">
+            <div className="border-2 border-dashed border-[#C4A573] rounded-2xl p-10 text-center hover:border-[#B89454] transition-colors bg-white/60 shadow-sm">
+                <UploadCloud className="mx-auto h-12 w-12 text-[#C4A573] mb-4" />
+                <p className="text-[#786134] text-lg mb-6 font-medium">
                     Drag and drop your syllabus or notes here
                 </p>
                 <form action={handleUpload}>
-                    <div className="mb-4 text-left">
-                        <label className="block text-sm font-medium text-gray-300 mb-2">Select Vault</label>
+                    <div className="mb-5 text-left">
+                        <label className="block text-sm font-semibold text-[#5C4D32] mb-2">Select Vault</label>
                         <select
                             name="vault"
-                            className="block w-full text-sm text-gray-200 bg-gray-800 border border-gray-700 rounded-lg py-2 px-3 focus:ring-blue-500 focus:border-blue-500"
+                            className="block w-full text-sm text-[#4A3D24] bg-[#FDF5E6] border border-[#D9C8AA] rounded-xl py-2.5 px-3 focus:ring-[#C4A573] focus:border-[#C4A573] outline-none shadow-sm"
                             required
                             defaultValue=""
                         >
                             <option value="" disabled>Select a Vault...</option>
-                            <option value="books">Books</option>
-                            <option value="notes">Notes</option>
-                            <option value="question_bank">Question Bank</option>
+                            <option value="books">📚 Books</option>
+                            <option value="notes">📝 Notes</option>
+                            <option value="question_bank">❓ Question Bank</option>
                         </select>
                     </div>
                     <input
                         type="file"
                         name="file"
                         accept=".pdf"
-                        className="block w-full text-sm text-gray-400
-              file:mr-4 file:py-2 file:px-4
+                        className="block w-full text-sm text-[#786134]
+              file:mr-4 file:py-2 file:px-5
               file:rounded-full file:border-0
               file:text-sm file:font-semibold
-              file:bg-blue-600 file:text-white
-              hover:file:bg-blue-700
-              cursor-pointer"
+              file:bg-[#CAA662] file:text-white
+              hover:file:bg-[#B89454]
+              cursor-pointer mb-2"
                         required
                     />
                     <button
                         type="submit"
                         disabled={isUploading}
-                        className="mt-6 px-6 py-2 bg-blue-600 rounded-lg text-white font-medium hover:bg-blue-700 disabled:opacity-50"
+                        className="mt-5 px-8 py-2.5 bg-[#CAA662] rounded-full text-white font-semibold hover:bg-[#B89454] disabled:opacity-50 shadow-md transition-colors"
                     >
                         {isUploading ? "Processing..." : "Upload to Brain"}
                     </button>
                 </form>
             </div>
 
-            <div className="mt-12">
-                <h2 className="text-xl font-semibold text-white mb-4">Your Library</h2>
+            <div className="mt-10">
+                <h2 className="text-xl font-bold text-[#4A3D24] mb-4">Your Library</h2>
                 {isLoading ? (
-                    <p className="text-gray-500 italic">Loading...</p>
+                    <p className="text-[#786134] italic">Loading...</p>
                 ) : documents.length === 0 ? (
-                    <p className="text-gray-500 italic">No documents yet.</p>
+                    <p className="text-[#A08050] italic">No documents yet. Upload your first file above!</p>
                 ) : (
                     <div className="space-y-3">
                         {documents.map((doc) => (
                             <div
                                 key={doc.filename}
-                                className="flex items-center justify-between bg-white/5 border border-gray-700 rounded-lg p-4 hover:bg-white/10 transition-colors"
+                                className="flex items-center justify-between bg-white/70 border border-[#D9C8AA] rounded-xl p-4 hover:bg-[#FDF5E6] transition-colors shadow-sm"
                             >
                                 <div className="flex items-center gap-3">
-                                    <FileText className="h-5 w-5 text-blue-400" />
+                                    <FileText className="h-5 w-5 text-[#C4A573] shrink-0" />
                                     <div>
-                                        <p className="text-white font-medium">{doc.filename}</p>
-                                        <p className="text-gray-400 text-sm">
-                                            {doc.chunkCount} chunks • Uploaded {new Date(doc.uploadedAt).toLocaleDateString()} • Vault: <span className="text-blue-400 capitalize">{doc.vault?.replace('_', ' ') || 'Unassigned'}</span>
+                                        <p className="text-[#4A3D24] font-semibold">{doc.filename}</p>
+                                        <p className="text-[#786134] text-sm mt-0.5">
+                                            {doc.chunkCount} chunks • Uploaded {new Date(doc.uploadedAt).toLocaleDateString()} • Vault: <span className="text-[#CAA662] font-semibold capitalize">{doc.vault?.replace('_', ' ') || 'Unassigned'}</span>
                                         </p>
                                     </div>
                                 </div>
                                 <button
                                     onClick={() => handleDelete(doc.filename)}
-                                    className="text-red-400 hover:text-red-300 transition-colors"
+                                    className="text-red-400 hover:text-red-600 transition-colors p-1.5 rounded-full hover:bg-red-50"
                                     title="Delete document"
                                 >
                                     <Trash2 className="h-5 w-5" />
