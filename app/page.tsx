@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
 
 export default function LandingPage() {
     return (
-        <div className="h-screen bg-[#FDF5E6] text-[#4A3D24] font-sans selection:bg-[#CAA662] selection:text-white overflow-hidden flex flex-col">
+        <div className="h-screen bg-[#FEF3DD] text-[#4A3D24] font-sans selection:bg-[#CAA662] selection:text-white overflow-hidden flex flex-col">
 
             {/* Navbar */}
             <nav className="flex-none w-full px-8 md:px-16 py-3 flex justify-between items-center z-50">
@@ -20,7 +20,7 @@ export default function LandingPage() {
             </nav>
 
             {/* Hero Section — fills remaining height, two columns */}
-            <main className="relative flex-1 flex items-stretch px-8 md:px-16 lg:px-24 overflow-hidden">
+            <main className="relative flex-1 flex items-center px-8 md:px-16 lg:px-24 overflow-hidden">
 
                 {/* Background decorative glow */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] bg-[#FAECCB] rounded-full blur-[120px] opacity-60 -z-10 pointer-events-none" />
@@ -49,7 +49,7 @@ export default function LandingPage() {
                     <div>
                         <Link
                             href="/dashboard"
-                            className="group inline-flex items-center gap-3 px-7 py-3.5 bg-[#4A3D24] text-[#FDF5E6] rounded-full font-bold text-base hover:bg-[#3A2D14] shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1"
+                            className="group inline-flex items-center gap-3 px-7 py-3.5 bg-[#4A3D24] text-[#FEF3DD] rounded-full font-bold text-base hover:bg-[#3A2D14] shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1"
                         >
                             <BookOpen size={20} className="text-[#CAA662]" />
                             Start Studying Now
@@ -58,14 +58,14 @@ export default function LandingPage() {
                     </div>
                 </div>
 
-                {/* Right Column — Athena Hero Image, anchored to bottom so full figure shows */}
-                <div className="flex-1 relative flex items-end justify-center z-10 pointer-events-none">
-                    <div className="relative w-full h-[95%] max-w-lg hover:scale-[1.02] transition-transform duration-500 ease-out pointer-events-auto">
+                {/* Right Column — Athena Hero Image */}
+                <div className="flex-1 relative flex items-center justify-center h-full py-8 z-10 pointer-events-none">
+                    <div className="relative w-full h-full max-w-2xl hover:scale-[1.02] transition-transform duration-500 ease-out pointer-events-auto">
                         <Image
                             src="/assets/athena_hero.png"
                             alt="Athena Welcoming You"
                             fill
-                            className="object-contain object-bottom drop-shadow-2xl"
+                            className="object-contain drop-shadow-2xl"
                             priority
                         />
                     </div>
