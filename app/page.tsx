@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
 
 export default function LandingPage() {
     return (
-        <div className="h-screen bg-[#FEF3DD] text-[#4A3D24] font-sans selection:bg-[#CAA662] selection:text-white overflow-hidden flex flex-col">
+        <div className="h-screen bg-[#fcf5de] text-[#4A3D24] font-sans selection:bg-[#CAA662] selection:text-white overflow-hidden flex flex-col">
 
             {/* Navbar */}
             <nav className="flex-none w-full px-8 md:px-16 py-3 flex justify-between items-center z-50">
