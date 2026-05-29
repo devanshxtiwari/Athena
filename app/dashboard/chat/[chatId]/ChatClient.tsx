@@ -9,6 +9,9 @@ import Image from "next/image";
 import { PERSONAS } from "@/lib/personas";
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import { useRouter } from "next/navigation";
 
 export default function ChatClient({ chatId, initialMessages = [] }: { chatId?: string, initialMessages?: any[] }) {
@@ -445,7 +448,8 @@ export default function ChatClient({ chatId, initialMessages = [] }: { chatId?: 
                                         ) : (
                                             <div className="prose-sm md:prose-base max-w-none text-[#4A3D24] flex flex-col gap-2 relative z-10">
                                                 <ReactMarkdown
-                                                    remarkPlugins={[remarkGfm]}
+                                                    remarkPlugins={[remarkGfm, remarkMath]}
+                                                    rehypePlugins={[rehypeKatex]}
                                                     components={{
                                                         p: ({ node, ...props }) => <p className="mb-2 last:mb-0 break-words w-full" {...props} />,
                                                         a: ({ node, ...props }) => <a className="text-[#2F4770] hover:text-[#1E3A5F] underline font-medium break-all" target="_blank" rel="noopener noreferrer" {...props} />,
