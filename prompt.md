@@ -3,3 +3,9 @@ ok chat here's what i am thinking i want to have seperate vaults for the books, 
 
 
 now chat i want to add a quiz section where users can create a quiz based on subjects like for example it can select the specific multiple subjects from the given list and it will generate the quiz with all these subjects he can also select the type of questions like mcqs normal theory type like in the papers and mix of them as well which can be selected by multiple options and then the llm will generate the quiz for him based on the question bank and then he can give the quiz and then the model will evaluate the result as well and show him make it look elegent and aligned with theme of the app should be looking phenomenal
+
+
+
+
+ok chat i need to complete the full minor project report for this project i am giving you the complete structural format of each and everything that should be included in the report also im giving you a reference of a different project report prepare me a complete report also for the specific sections in the reference you can see there are many images as well so prepare this in a way so i can place images showcasing everything also tell me each places exactly i should place the images and what image you can create the complete content in an md file.
+go ahead
